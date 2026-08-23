@@ -1,0 +1,8 @@
+# Godot 4
+.godot/
+export.cfg
+export_presets.cfg
+
+# ATENCAO: nao ignore os arquivos .import
+# O professor exige que eles estejam no commit, senao o projeto
+# nao abre na maquina dele.
