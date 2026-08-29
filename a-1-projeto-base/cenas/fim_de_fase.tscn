@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://cenas/fim_de_fase.gd" id="1_fim"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fim"]
+size = Vector2(16, 48)
+
+[node name="FimDeFase" type="Area2D"]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_fim")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_fim")
