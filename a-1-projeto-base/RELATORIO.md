@@ -316,11 +316,3 @@ absurdo; era so o lugar mais visivel para olhar primeiro.
 O quarto acrescenta o contrario: as vezes o defeito esta na sua forma de medir, e nao no
 jogo. Depurar aqui foi menos "achar o erro" e mais "descobrir por que eu estava olhando
 para o lugar errado com tanta certeza".
-
----
-
-## Anexos
-
-- Video: [PREENCHER: link]
-- Capturas: arvore de nos de uma fase, camadas e mascaras de colisao, e o terreno falso
-  selecionado no editor mostrando o vao por tras
