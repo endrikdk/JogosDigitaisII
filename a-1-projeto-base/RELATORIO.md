@@ -3,8 +3,7 @@
 Jogos Digitais II - Endrik Perin
 Projeto Godot 4.7.2 - viewport 640x360 - tiles de 16 px
 
-> **Rascunho.** Os trechos marcados com `[PREENCHER]` dependem de decisoes que so
-> existem depois de jogar. O resto ja descreve o que esta no projeto.
+> Falta so o link do video, no fim do arquivo.
 
 ---
 
@@ -14,7 +13,9 @@ Projeto Godot 4.7.2 - viewport 640x360 - tiles de 16 px
 130 tiles de largura (2080 px, 3,25 telas). O jogador sai da beira da agua, atravessa
 tres blocos de chao separados por pocas, sobe a escada de plataformas ate a montanha,
 passa por dentro dela e segue por um planalto ate a casa, que marca o fim.
-[PREENCHER: revise em uma linha, com as suas palavras]
+Escolhi campo aberto para a primeira porque ela e a fase que ensina: tudo que o jogo
+vai cobrar depois -- medir um vao, subir por plataforma, desconfiar de uma parede --
+aparece aqui uma vez cada, em terreno limpo e sem pressa.
 Decisao de desenho: o percurso e horizontal e recortado em blocos separados por
 vaos, porque o personagem nao tem pulo duplo nem altura variavel -- todo pulo tem
 exatamente 45,9 px de altura e 122 px de alcance. Com o pulo fixo, o vao vira a
@@ -26,7 +27,9 @@ degraus de 2 tiles ate encontrar um paredao. A unica passagem e uma fresta de du
 linhas ao nivel do chao, que da num poco de 592 px de altura. A saida fica la em cima,
 e leva de volta ao comeco da fase 1 -- o percurso fecha em circulo, como se o jogo
 tivesse recomecado.
-[PREENCHER: revise em uma linha, com as suas palavras]
+Escolhi floresta de outono pelo contraste: sai do azul e do verde e entra no laranja e
+no vinho, e da para perceber que trocou de lugar antes mesmo de andar. E e a fase que
+cobra, porque o poco do fim pede o pulo bem medido dezoito vezes seguidas.
 Decisao de desenho: e a fase que sobe. As plataformas ficam a no maximo 2 tiles
 uma da outra, porque 3 tiles nao e dificil, e impossivel -- o pulo alcanca
 2,87 tiles e falta literalmente 2 px para o terceiro.
@@ -307,9 +310,15 @@ entre o toque e a troca.
 
 ## 6. O que travou
 
+Foram quatro episodios que valem contar. Os tres primeiros sao defeitos; o quarto e uma
+discordancia entre duas formas de verificar a mesma coisa, e foi o que mais me ensinou.
+
 ### Episodio 1 -- o chao que nao era chao
 
-Ao configurar as camadas de fisica, encontrei no TileSet do terreno da fase 1:
+Aconteceu enquanto eu montava as camadas de fisica para a transicao. Precisava dizer
+quem enxerga quem -- o colisor de fim de fase so pode reagir ao jogador, e nao ao
+terreno encostando nele -- e para escrever isso fui conferir em que camada cada coisa
+estava. No TileSet do terreno da fase 1 encontrei:
 
 ```
 physics_layer_0/collision_layer = 0
@@ -318,90 +327,165 @@ physics_layer_0/collision_layer = 0
 Camada 0 quer dizer *nenhuma camada*. Um corpo em camada nenhuma nao e visto pela
 mascara de ninguem.
 
-[PREENCHER: o que voce achou que era a causa quando viu, e como o chao da A1
-parecia funcionar mesmo assim -- vale abrir o commit da A1 e testar]
+**O que eu achei que era.** Meu primeiro pensamento foi que os poligonos de colisao
+tinham sumido, ou que eu tinha apagado alguma coisa sem querer ao mexer no TileSet.
+"Colisao nao funciona" para mim significava "faltou desenhar o contorno", porque
+desenhar o contorno foi o trabalho que deu na A1 -- peca por peca, alinhando vertice.
+Fui direto no editor de TileSet olhar se os poligonos ainda estavam la.
 
-O que era de verdade: o poligono de colisao estava desenhado peca por peca, o que faz
-o overlay de depuracao aparecer certinho no editor, mas o poligono desenhado e a
-camada em que ele responde sao duas configuracoes separadas. Ver o contorno aceso nao
-prova que alguem enxerga aquele contorno.
+**O que era de verdade.** Estavam todos la, intactos. O que eu nao tinha entendido e
+que *desenhar o poligono* e *escolher em que camada ele responde* sao duas
+configuracoes separadas e independentes. O poligono diz qual e o formato; a camada diz
+quem consegue enxergar aquele formato. Com a camada em 0, o formato existe e ninguem
+enxerga.
 
-Como descobri: nomeando as camadas de fisica para a transicao. Ao escrever "jogador
-enxerga terreno", fui conferir em que camada o terreno estava, e estava em nenhuma.
+E tem uma armadilha a mais: o overlay de depuracao (`Depurar -> Formas de colisao
+visiveis`) desenha o poligono do mesmo jeito, esteja ele em que camada estiver. Ou
+seja, o Print 3 da A1, onde o contorno aparece bonito em volta do terreno, nao prova
+nada sobre a colisao funcionar. Prova so que o desenho existe.
+
+**Como descobri, e o numero.** Nao me contentei com a leitura do arquivo e fui medir.
+Reproduzi a configuracao antiga -- terreno de volta em `collision_layer = 0`, jogador
+sem sobrescrever camada nenhuma -- e soltei o personagem no ponto de nascimento com um
+script que le a posicao dele depois de quatro segundos:
+
+```
+apos 4 s: y = 7792   is_on_floor = false
+```
+
+Ele atravessa o chao e cai sem parar. Depois confirmei no proprio commit da A1
+(`5aa8091`): esta escrito `physics_layer_0/collision_layer = 0` la, e o `player.tscn`
+daquele commit nao sobrescreve camada nenhuma.
+
+Isso contradiz a minha propria anotacao da A1, onde registrei que o cenario estava
+jogavel. Nao sei explicar a diferenca com certeza -- o mais provavel e que eu tenha
+jogado no editor antes de alguma alteracao e commitado depois, sem rodar de novo. Mas o
+que esta versionado nao segura o personagem, e isso qualquer um que clone o
+repositorio consegue verificar.
+
+**O que ficou.** As camadas agora sao nomeadas em Configuracoes do Projeto, para que o
+erro nao possa se repetir em silencio: um campo escrito `terreno` chama atencao quando
+esta vazio; um campo escrito `0` nao chama.
 
 ### Episodio 2 -- 58 erros vermelhos que ja estavam la
 
-Rodando as fases com o Godot em modo headless para conferir o painel de saida,
-apareceu, repetido dezenas de vezes:
+O enunciado pede que o painel de saida nao tenha erro vermelho, entao passei a rodar as
+fases pelo terminal, em modo headless, so para ler a saida limpa. Na primeira vez
+apareceu isto, repetido dezenas de vezes:
 
 ```
 ERROR: Cannot create tile. The tile is outside the texture
 ERROR: The TileSetAtlasSource atlas has no tile at (16, 0)
+ERROR: TileSetAtlasSource has no tile at (16, 0)
 ```
 
-O primeiro palpite foi arquivo de arte faltando ou caminho quebrado -- e o que a
-palavra "texture" sugere.
+**O que eu achei que era.** Arquivo de arte faltando, ou caminho quebrado. A palavra
+"texture" no meio da mensagem puxa para esse lado, e eu tinha acabado de copiar o
+tileset da Autumn para dentro do projeto -- parecia obvio que eu tinha esquecido de
+copiar algum PNG junto. Fui conferir a pasta `tilesets/`. Estava tudo la.
 
-Era outra coisa. Uma das fontes do TileSet do fundo tinha ficado com
-`texture_region_size = Vector2i(18, 18)` numa imagem de 288x208. Em regiao de 18 px,
-288 da exatamente 16 colunas e 208 da 11 linhas e meia; a fonte listava 18 colunas e
-13 linhas. As 58 pecas alem da borda nao existem, e cada uma soltava tres erros na
-abertura da cena.
+**O que era de verdade.** Nao faltava arquivo nenhum. Uma das fontes do TileSet do
+fundo tinha ficado com `texture_region_size = Vector2i(18, 18)` numa imagem de 288x208.
+Em regiao de 18 px, 288 da exatamente 16 colunas e 208 da 11 linhas e meia -- mas a
+fonte listava 18 colunas e 13 linhas. As 58 pecas que caem fora da borda nao existem, e
+cada uma solta tres erros na abertura da cena. Tres vezes 58 da 174, que era mais ou
+menos a enxurrada que eu via passar.
 
-Como descobri: em vez de ler os erros, comparei o tamanho declarado com o tamanho
-real. Um script pequeno leu o cabecalho IHDR de cada PNG, dividiu pela regiao
-declarada no `.tscn` e imprimiu quantas coordenadas de cada fonte caiam fora da grade.
-Das 15 fontes do projeto, exatamente uma acusou -- e o numero, 58, batia com a
-contagem de erros no painel.
+**Como descobri.** Em vez de continuar lendo os erros um por um, resolvi comparar o
+tamanho declarado com o tamanho real. Escrevi um script que abre cada PNG do projeto,
+le o cabecalho IHDR -- os primeiros bytes do arquivo, onde ficam largura e altura --,
+divide pela regiao declarada no `.tscn` e imprime quantas coordenadas de cada fonte caem
+fora da grade. Das 15 fontes do projeto, exatamente uma acusou, e o numero que ela
+acusou, 58, bateu com a contagem de erros. Isso fechou o caso sem margem para duvida.
 
-A correcao foi remover as 58 entradas invalidas, e nao mudar a regiao para 16 px:
-mudar a regiao renumeraria todas as pecas e apagaria o ceu ja pintado.
+**A escolha da correcao.** Havia dois caminhos: mudar a regiao para 16x16, que e o
+tamanho certo, ou remover as 58 entradas invalidas. Mudar a regiao renumeraria todas as
+pecas daquela fonte, e o ceu ja pintado com elas viraria lixo. Removi as entradas. A
+licao aqui e menos sobre o bug e mais sobre isso: quando existe uma correcao "certa" e
+uma correcao "que nao quebra o que ja esta pronto", vale medir o custo das duas antes
+de escolher a primeira so por ser a certa.
 
-### Episodio 3 -- sair da caverna e cair no comeco do jogo
+### Episodio 3 -- sair da caverna e cair no comeco do jogo, duas vezes
 
-Jogando: entrei na caverna, peguei o tesouro, sai -- e reapareci no inicio da fase 1,
-do outro lado do mapa.
+Este e o mais util dos tres, porque a primeira correcao criou um segundo defeito.
 
-O palpite foi que o colisor de saida estava com o destino errado, ou que faltava um
-segundo colisor. Estava certo: `destino` apontava para `res://cenas/fase1.tscn`,
-exatamente o que tinha que apontar.
+**Primeira metade.** Jogando: entrei na area secreta, encostei no engradado, entrei na
+sala do tesouro, sai dela -- e reapareci no inicio da fase 1, do outro lado do mapa.
+
+O palpite foi imediato e razoavel: o colisor de saida esta com o destino errado, ou
+falta um segundo colisor. Fui olhar. `destino = "res://cenas/fase1.tscn"`, exatamente o
+que tinha que estar.
 
 O defeito nao estava no colisor, estava no que `change_scene_to_file` faz. Ele
-descarrega a cena atual e instancia o arquivo da cena de destino do zero. O jogador
-que aparece nao e o que estava jogando: e o no `Player` gravado dentro do `.tscn`, na
-posicao em que foi salvo. Como a fase 1 foi salva com o jogador no inicio, toda
-entrada na fase 1 nasce no inicio -- venha ela de onde vier. Nao havia bug para
-consertar; faltava informacao, porque a cena de destino nao tinha como saber de onde a
-troca veio.
+descarrega a cena atual e instancia o arquivo de destino do zero. O jogador que aparece
+nao e o que estava jogando: e o no `Player` gravado dentro do `.tscn`, na posicao em
+que foi salvo. Como a fase 1 foi salva com o jogador no inicio, *toda* entrada na fase
+1 nasce no inicio, venha ela de onde vier. Nao havia bug para consertar -- faltava
+informacao, porque a cena de destino nao tinha como saber de onde a troca veio.
 
-Como descobri: comparando as duas transicoes. Ir da fase 1 para a fase 2 dava certo, e
-sair da caverna dava errado. As duas usavam o mesmo script e a mesma chamada. A unica
-diferenca era que na primeira o inicio da fase 2 *era* o destino desejado, e na
-segunda nao. Isso descartou o colisor e apontou para a chamada.
+Descobri comparando as duas transicoes que eu tinha. Ir da fase 1 para a fase 2
+funcionava; sair da caverna nao. As duas usavam o mesmo script, a mesma chamada e o
+mesmo tipo de colisor. A unica diferenca era que, na primeira, o inicio da fase de
+destino *por acaso* era o lugar certo. Isso descartou o colisor e apontou para a
+chamada.
 
-A correcao foi o `ponto_de_chegada` descrito no item 5. Depois disso escrevi um teste
-que percorre as quatro transicoes sozinho e confere a distancia entre onde o jogador
-nasceu e onde deveria ter nascido -- porque esse e o tipo de erro que so aparece
-jogando, e jogando na ordem certa.
+A correcao foi o `ponto_de_chegada` descrito no item 5: cada fase tem marcadores
+nomeados, o colisor diz qual quer, e um autoload leva esse nome de uma cena para a
+outra. Depois disso escrevi um teste que percorre as quatro transicoes sozinho e mede a
+distancia entre onde o jogador nasceu e onde deveria ter nascido. Passou nas quatro,
+com erro de 0 a 2 px.
 
-**E a correcao criou um segundo defeito.** Passei a devolver o jogador para dentro da
-galeria, sete tiles a esquerda do engradado. Parecia certo: ele volta de onde saiu. So
-que a galeria e um beco sem saida, entao andar para a direita -- o proximo passo obvio
-para quem esta numa fase que corre para a direita -- reencontrava o engradado e reabria
-a sala do tesouro. Vai e volta sem fim, e a fase deixava de ter progressao.
+**Segunda metade, que e a parte boa.** Eu tinha passado a devolver o jogador para
+dentro da galeria secreta, sete tiles a esquerda do engradado -- parecia obvio que ele
+devia voltar de onde saiu. So que a galeria e um beco sem saida. Andar para a direita,
+que e o proximo passo natural numa fase que corre para a direita, reencontrava o
+engradado e reabria a sala do tesouro. Vai e volta sem fim, e a fase perdia a
+progressao.
 
-O teste automatico nao pegou isso, e o motivo e instrutivo: ele conferia *se o jogador
-nasceu no ponto certo*, e o jogador nascia exatamente no ponto que eu tinha pedido. O
-defeito nao estava na transicao, estava em qual ponto eu tinha escolhido. Nenhuma
-verificacao de distancia acha esse tipo de erro; so jogar acha.
+**O teste automatico nao pegou.** E o motivo e o que eu levo desta atividade: ele
+conferia *se o jogador nasceu no ponto que eu pedi*, e o jogador nascia exatamente no
+ponto que eu tinha pedido, com 2 px de erro. O defeito nao estava na transicao, estava
+em qual ponto eu escolhi. Nenhuma verificacao de distancia acha esse tipo de erro,
+porque ela mede se o programa fez o que eu mandei -- e o problema era o que eu mandei.
 
 A correcao final foi mover o ponto de chegada para fora da montanha, no chao do outro
-lado. O desvio secreto passou a ter saida, e a fase voltou a ter progressao.
+lado. O desvio secreto ganhou saida, e a fase voltou a ter progressao.
 
-Os tres episodios tem a mesma forma. Em todos, o sintoma apontava para um lugar
-(colisao quebrada; arte faltando; destino errado) e o defeito estava em outro: um
-numero de configuracao que o editor nunca reclama, ou uma informacao que ninguem
-tinha passado.
+### Episodio 4 -- quando o desenho e a fisica discordam
+
+Ao esconder melhor a entrada da area secreta, mudei-a para um poco vertical dentro do
+tunel principal: pular no lugar certo atravessa o teto falso e sobe ate a galeria de
+cima. Antes de construir, calculei se dava. Do piso do tunel ate o teto sao tres tiles,
+e o pulo do personagem alcanca 2,87. Pela conta, nao dava.
+
+Construi assim mesmo, porque queria ver o erro acontecer. E funcionou.
+
+A conta estava certa e incompleta ao mesmo tempo. O poligono da plataforma de uma via
+nao ocupa o tile inteiro: ele comeca 4,5 px abaixo do topo. Isso faz o teto, que esta
+tres tiles acima em coordenada de grade, virar 2,72 tiles em coordenada de fisica -- e
+2,87 alcanca. A folga real e de 2,4 px.
+
+Cheguei a desconfiar da folga, por ser pequena demais para confiar. Mas o pulo e
+deterministico -- `JUMP_VELOCITY` e a gravidade sao constantes -- e, perto do apice, o
+personagem se desloca 0,3 px por quadro. A folga e oito vezes a resolucao da simulacao:
+ou funciona sempre, ou nao funciona nunca. Testei com um robo que segura o pulo sozinho
+e ele subiu no quadro 40, em todas as tentativas.
+
+O que eu tiro disso: eu tinha duas ferramentas de verificacao, uma que le a grade de
+tiles e outra que roda o jogo, e elas discordaram. Escolhi acreditar na que roda o
+jogo, porque e ela que o professor vai executar.
+
+### O que os quatro tem em comum
+
+Nos tres primeiros, o sintoma apontava com confianca para um lugar -- colisao quebrada,
+arte faltando, destino errado -- e o defeito estava em outro: um numero de configuracao
+que o editor nunca reclama, uma dimensao declarada que ninguem confere, ou uma
+informacao que ninguem tinha passado adiante. Em nenhum dos tres o primeiro palpite era
+absurdo; em todos ele era so o lugar mais visivel para olhar primeiro.
+
+O quarto acrescenta o contrario disso: as vezes o defeito esta na sua forma de medir, e
+nao no jogo. Depurar, pelo menos nesta atividade, foi menos "achar o erro" e mais
+"descobrir por que eu estava olhando para o lugar errado com tanta certeza".
 
 ---
 
