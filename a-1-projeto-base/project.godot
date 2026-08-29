@@ -14,14 +14,20 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="A1 Cenario"
-run/main_scene="res://cenas/fase.tscn"
+config/name="Duas Fases Que Se Ligam"
+run/main_scene="res://cenas/fase1.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+Transicao="*res://cenas/transicao.gd"
+Janela="*res://cenas/janela.gd"
 
 [display]
 
 window/size/viewport_width=640
 window/size/viewport_height=360
+window/size/mode=3
 window/stretch/mode="viewport"
 
 [input]
@@ -42,8 +48,16 @@ right={
 ]
 }
 
+[layer_names]
+
+2d_physics/layer_1="terreno"
+2d_physics/layer_2="jogador"
+2d_physics/layer_3="transicao"
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
