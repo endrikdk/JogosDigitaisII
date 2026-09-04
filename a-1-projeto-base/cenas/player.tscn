@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://85ue5cn73ub3" path="res://arte/3 - Skeleton/Limping_Movement (32 x 32).png" id="4_8v4ht"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+resource_local_to_scene = true
 size = Vector2(16, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4y2i1"]
@@ -105,7 +106,7 @@ script = ExtResource("1_scr")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1446228675]
 shape = SubResource("RectangleShape2D_1")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CollisionShape2D" unique_id=422042254]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=422042254]
 sprite_frames = SubResource("SpriteFrames_1")
 animation = &"walk"
 autoplay = "idle"
