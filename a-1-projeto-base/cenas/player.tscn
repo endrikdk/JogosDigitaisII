@@ -95,6 +95,14 @@ animations = [{
 "loop": 1,
 "name": &"walk",
 "speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4y2i1")
+}],
+"loop": 0,
+"name": &"crouch",
+"speed": 5.0
 }]
 
 [node name="Player" type="CharacterBody2D" unique_id=337226361 groups=["jogador"]]
