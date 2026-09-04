@@ -19,6 +19,9 @@ enum Estado { PARADO, ANDANDO, PULANDO, AGACHADO }
 const SPEED := 200.0
 const JUMP_VELOCITY := -300.0
 
+## Pulos que cabem numa ida ao ar: o do chao mais um no ar.
+const PULOS_MAX := 2
+
 ## Altura do colisor de pe e agachado, em pixels. O colisor encolhe pelo topo:
 ## a metade de baixo nao se mexe, entao os pes continuam na linha do chao.
 const ALTURA_EM_PE := 24.0
@@ -34,15 +37,20 @@ const ALTURA_SPRITE := 32.0
 
 var estado: Estado = Estado.PARADO
 
+## Quantos pulos ja foram gastos desde a ultima vez que encostou no chao.
+var pulos_usados := 0
+
 
 func _ready() -> void:
 	go_to_parado()
 
 
 func _physics_process(delta: float) -> void:
-	# A gravidade fica fora do match porque vale para todos os estados: nenhum
-	# deles quer cair de um jeito diferente.
-	if not is_on_floor():
+	# Gravidade e contador ficam fora do match porque valem para todos os
+	# estados: nenhum deles quer cair de um jeito diferente.
+	if is_on_floor():
+		pulos_usados = 0
+	else:
 		velocity += get_gravity() * delta
 
 	match estado:
@@ -70,6 +78,7 @@ func estado_parado() -> void:
 	mover(0.0)
 
 	if not is_on_floor():
+		pulos_usados = 1
 		go_to_pulando()
 		return
 
@@ -101,6 +110,7 @@ func estado_andando() -> void:
 	mover(direcao)
 
 	if not is_on_floor():
+		pulos_usados = 1
 		go_to_pulando()
 		return
 
@@ -125,12 +135,18 @@ func estado_pulando() -> void:
 	var direcao := Input.get_axis("left", "right")
 	mover(direcao)
 
+	# A aterrissagem vem antes do pulo duplo de proposito: no quadro em que
+	# encosta no chao o contador ja zerou, e testar o pulo primeiro gastaria um
+	# pulo de ar em cima de um personagem que esta pisando no chao.
 	if is_on_floor():
 		if direcao != 0.0:
 			go_to_andando()
 			return
 		go_to_parado()
 		return
+
+	if Input.is_action_just_pressed("jump") and pulos_usados < PULOS_MAX:
+		pular()
 
 
 # --- agachado ----------------------------------------------------------------
@@ -163,6 +179,7 @@ func mover(direcao: float) -> void:
 
 func pular() -> void:
 	velocity.y = JUMP_VELOCITY
+	pulos_usados += 1
 
 
 func _agachar() -> void:
