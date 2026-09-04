@@ -316,3 +316,18 @@ absurdo; era so o lugar mais visivel para olhar primeiro.
 O quarto acrescenta o contrario: as vezes o defeito esta na sua forma de medir, e nao no
 jogo. Depurar aqui foi menos "achar o erro" e mais "descobrir por que eu estava olhando
 para o lugar errado com tanta certeza".
+
+---
+
+## Adendo -- aula 05, a maquina de estados
+
+A atividade da aula 05 trocou o controle do personagem por uma maquina de estados
+(parado, andando, pulando, agachado) e pediu pulo duplo. Isso invalida uma premissa da
+secao 1: as duas fases foram medidas para um personagem de pulo unico e fixo, com
+45,9 px de altura e 122 px de alcance, e o vao como unica ferramenta de ritmo.
+
+Com o segundo pulo, todo vao e toda subida ficam mais faceis do que o desenho previa --
+inclusive a fresta do paredao da fase 2 e a entrada da area secreta, que existiam
+justamente por estarem no limite do alcance. O percurso continua inteiro e nenhum
+caminho quebrou; o que se perdeu foi a precisao que o desenho cobrava. Reequilibrar as
+distancias e assunto de uma proxima aula, nao desta.
