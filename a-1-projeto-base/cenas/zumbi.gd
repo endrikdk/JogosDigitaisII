@@ -19,10 +19,12 @@ enum Estado { PARADO, PERSEGUINDO, ATACANDO, FERIDO, MORTO }
 @export var distancia_de_ataque: float = 60.0
 @export var distancia_de_visao: float = 130.0
 @export var animacao_de_andar: String = "walk"
+@export var duracao_ferido: float = 0.25
 
 var vida: int
 var tempo_do_ataque: float = 0.0
 var golpe_aplicado: bool = false
+var tempo_no_ferido: float = 0.0
 var estado: Estado
 
 
@@ -130,7 +132,59 @@ func estado_atacando() -> void:
 		return
 
 
-# --- ferido -------------------------------------------------------
+# --- ferido ------------------------------------------------------------------
+
+func go_to_ferido() -> void:
+	estado = Estado.FERIDO
+	anim.play("hurt")
+	velocity.x = 0
+	tempo_no_ferido = 0.0
+	# Se ele apanhar no meio do proprio golpe, o estado_atacando() nunca chega
+	# na linha que desliga a area -- ela ficaria ligada esperando um ataque
+	# que ja foi interrompido.
+	area_ataque.monitoring = false
+
 
 func estado_ferido() -> void:
-	pass
+	tempo_no_ferido += get_physics_process_delta_time()
+
+	if tempo_no_ferido >= duracao_ferido:
+		go_to_perseguindo()
+		return
+
+
+# --- morto -------------------------------------------------------------------
+
+func go_to_morto() -> void:
+	estado = Estado.MORTO
+	anim.play("death")
+	velocity.x = 0
+	area_ataque.monitoring = false
+	# Desligar um colisor no meio do calculo de fisica trava a Godot com
+	# "Can't change this state while flushing queries". O set_deferred adia a
+	# mudanca para depois do quadro.
+	$CollisionShape2D.set_deferred("disabled", true)
+	# Parece redundante -- o estado MORTO nao faz nada no match -- mas nao e.
+	# Desligar o colisor faz is_on_floor() virar falso, e o comeco do
+	# _physics_process nao olha o estado: a gravidade voltaria a somar e o
+	# corpo afundaria no chao durante a animacao de morte.
+	set_physics_process(false)
+	# Sinal de animacao nao depende de fisica, entao o await continua valendo.
+	# Sem ele o zumbi sumiria no primeiro quadro e ninguem veria que morreu.
+	await anim.animation_finished
+	queue_free()
+
+
+# --- vida e dano -------------------------------------------------------------
+
+func levar_dano(quantidade: int) -> void:
+	if estado == Estado.MORTO or estado == Estado.FERIDO:
+		return
+
+	vida -= quantidade
+
+	if vida <= 0:
+		go_to_morto()
+		return
+
+	go_to_ferido()

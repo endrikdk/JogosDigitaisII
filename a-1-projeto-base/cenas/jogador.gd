@@ -14,7 +14,7 @@ extends CharacterBody2D
 ## isso o resto da funcao continuaria rodando ja com o estado novo no lugar, e
 ## um quadro so acabaria executando as regras de dois estados diferentes.
 
-enum Estado { PARADO, ANDANDO, PULANDO, FERIDO }
+enum Estado { PARADO, ANDANDO, PULANDO, FERIDO, ATACANDO }
 
 const SPEED := 200.0
 const JUMP_VELOCITY := -300.0
@@ -38,6 +38,11 @@ var estado: Estado = Estado.PARADO
 ## Quantos pulos ja foram gastos desde a ultima vez que encostou no chao.
 var pulos_usados := 0
 
+@onready var area_golpe: Area2D = $AreaGolpe
+
+@export var dano_do_golpe: int = 2
+@export var quadro_do_golpe: int = 6
+var golpe_aplicado: bool = false
 
 func _ready() -> void:
 	vida = vida_maxima
@@ -61,6 +66,8 @@ func _physics_process(delta: float) -> void:
 			estado_pulando()
 		Estado.FERIDO:
 			estado_ferido()
+		Estado.ATACANDO:
+			estado_atacando()
 
 	move_and_slide()
 
@@ -89,6 +96,10 @@ func estado_parado() -> void:
 	if Input.get_axis("left", "right") != 0.0:
 		go_to_andando()
 		return
+		
+	if Input.is_action_just_pressed("attack"):
+		go_to_atacando()
+		return
 
 
 # --- andando -----------------------------------------------------------------
@@ -114,6 +125,10 @@ func estado_andando() -> void:
 
 	if direcao == 0.0:
 		go_to_parado()
+		return
+		
+	if Input.is_action_just_pressed("attack"):
+		go_to_atacando()
 		return
 
 
@@ -149,6 +164,7 @@ func go_to_ferido() -> void:
 	tempo_no_ferido = 0.0
 	velocity.x = 0
 	anim.modulate = Color(1, 0.4, 0.4)
+	area_golpe.monitoring = false
 
 
 func estado_ferido() -> void:
@@ -164,6 +180,7 @@ func mover(direcao: float) -> void:
 	if direcao != 0.0:
 		velocity.x = direcao * SPEED
 		anim.flip_h = direcao < 0.0
+		area_golpe.position.x = abs(area_golpe.position.x) * signf(direcao)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, SPEED)
 
@@ -192,3 +209,25 @@ func morrer() -> void:
 	anim.play("death")
 	velocity.x = 0
 	set_physics_process(false)
+
+# --- atacando ----------------------------------------------------------------
+
+func go_to_atacando() -> void:
+	estado = Estado.ATACANDO
+	anim.play("attack")
+	velocity.x = 0
+	golpe_aplicado = false
+	area_golpe.monitoring = true
+
+
+func estado_atacando() -> void:
+	if not golpe_aplicado and anim.frame >= quadro_do_golpe:
+		golpe_aplicado = true
+		for corpo in area_golpe.get_overlapping_bodies():
+			if corpo != self and corpo.has_method("levar_dano"):
+				corpo.levar_dano(dano_do_golpe)
+
+	if not anim.is_playing():
+		area_golpe.monitoring = false
+		go_to_parado()
+		return
