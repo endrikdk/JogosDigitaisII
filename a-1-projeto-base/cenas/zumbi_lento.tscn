@@ -1,0 +1,323 @@
+[gd_scene load_steps=46 format=3 uid="uid://bx51ualq1k5yl"]
+
+[ext_resource type="Script" uid="uid://38kqaeksu3e0" path="res://cenas/zumbi.gd" id="1_scr"]
+[ext_resource type="Texture2D" uid="uid://d2jf06syk1eqh" path="res://combate/zumbi_lento/idle.png" id="2_idle"]
+[ext_resource type="Texture2D" uid="uid://pp2yjbcp3grs" path="res://combate/zumbi_lento/walk.png" id="3_walk"]
+[ext_resource type="Texture2D" uid="uid://cevs1lv20m0yg" path="res://combate/zumbi_lento/attack.png" id="4_attack"]
+[ext_resource type="Texture2D" uid="uid://dv67b6cncmbgl" path="res://combate/zumbi_lento/hurt.png" id="5_hurt"]
+[ext_resource type="Texture2D" uid="uid://dq3qyslg56sm3" path="res://combate/zumbi_lento/death.png" id="6_death"]
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_0"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_1"]
+atlas = ExtResource("2_idle")
+region = Rect2(70, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_2"]
+atlas = ExtResource("2_idle")
+region = Rect2(140, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_3"]
+atlas = ExtResource("2_idle")
+region = Rect2(210, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_4"]
+atlas = ExtResource("2_idle")
+region = Rect2(280, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_5"]
+atlas = ExtResource("2_idle")
+region = Rect2(350, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_6"]
+atlas = ExtResource("2_idle")
+region = Rect2(420, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_idle_7"]
+atlas = ExtResource("2_idle")
+region = Rect2(490, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_0"]
+atlas = ExtResource("3_walk")
+region = Rect2(0, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_1"]
+atlas = ExtResource("3_walk")
+region = Rect2(70, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_2"]
+atlas = ExtResource("3_walk")
+region = Rect2(140, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_3"]
+atlas = ExtResource("3_walk")
+region = Rect2(210, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_4"]
+atlas = ExtResource("3_walk")
+region = Rect2(280, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_5"]
+atlas = ExtResource("3_walk")
+region = Rect2(350, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_6"]
+atlas = ExtResource("3_walk")
+region = Rect2(420, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_walk_7"]
+atlas = ExtResource("3_walk")
+region = Rect2(490, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_attack_0"]
+atlas = ExtResource("4_attack")
+region = Rect2(0, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_attack_1"]
+atlas = ExtResource("4_attack")
+region = Rect2(70, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_attack_2"]
+atlas = ExtResource("4_attack")
+region = Rect2(140, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_attack_3"]
+atlas = ExtResource("4_attack")
+region = Rect2(210, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_attack_4"]
+atlas = ExtResource("4_attack")
+region = Rect2(280, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_attack_5"]
+atlas = ExtResource("4_attack")
+region = Rect2(350, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_hurt_0"]
+atlas = ExtResource("5_hurt")
+region = Rect2(0, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_hurt_1"]
+atlas = ExtResource("5_hurt")
+region = Rect2(70, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_hurt_2"]
+atlas = ExtResource("5_hurt")
+region = Rect2(140, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_hurt_3"]
+atlas = ExtResource("5_hurt")
+region = Rect2(210, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_hurt_4"]
+atlas = ExtResource("5_hurt")
+region = Rect2(280, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_hurt_5"]
+atlas = ExtResource("5_hurt")
+region = Rect2(350, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_hurt_6"]
+atlas = ExtResource("5_hurt")
+region = Rect2(420, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_death_0"]
+atlas = ExtResource("6_death")
+region = Rect2(0, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_death_1"]
+atlas = ExtResource("6_death")
+region = Rect2(70, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_death_2"]
+atlas = ExtResource("6_death")
+region = Rect2(140, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_death_3"]
+atlas = ExtResource("6_death")
+region = Rect2(210, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_death_4"]
+atlas = ExtResource("6_death")
+region = Rect2(280, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_death_5"]
+atlas = ExtResource("6_death")
+region = Rect2(350, 0, 70, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_death_6"]
+atlas = ExtResource("6_death")
+region = Rect2(420, 0, 70, 67)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_1"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_idle_7")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_walk_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_walk_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_walk_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_walk_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_walk_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_walk_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_walk_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_walk_7")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_attack_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_attack_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_attack_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_attack_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_attack_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_attack_5")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hurt_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hurt_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hurt_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hurt_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hurt_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hurt_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hurt_6")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_death_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death_6")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 10.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_1"]
+radius = 12.0
+height = 64.0
+
+[sub_resource type="RectangleShape2D" id="Rect_1"]
+size = Vector2(40, 44)
+
+[node name="ZumbiLento" type="CharacterBody2D"]
+collision_layer = 8
+script = ExtResource("1_scr")
+vida_maxima = 4
+velocidade = 35.0
+dano = 1
+distancia_de_ataque = 60.0
+distancia_de_visao = 130.0
+tempo_entre_ataques = 1.2
+quadro_do_golpe = 3
+animacao_de_andar = "walk"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_1")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Capsule_1")
+
+[node name="AreaAtaque" type="Area2D" parent="."]
+position = Vector2(30, 0)
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaAtaque"]
+shape = SubResource("Rect_1")
