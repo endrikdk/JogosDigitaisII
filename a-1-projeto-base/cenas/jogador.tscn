@@ -265,7 +265,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"hurt",
-"speed": 10.0
+"speed": 20.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -352,6 +352,9 @@ animations = [{
 "speed": 11.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xrivr"]
+size = Vector2(60, 40)
+
 [node name="Jogador" type="CharacterBody2D" unique_id=337226361 groups=["jogador"]]
 z_index = 1
 collision_layer = 2
@@ -367,3 +370,12 @@ animation = &"hurt"
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1537438234]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
+
+[node name="AreaGolpe" type="Area2D" parent="." unique_id=1851992955]
+position = Vector2(40, 0)
+collision_layer = 0
+collision_mask = 8
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaGolpe" unique_id=2006874380]
+shape = SubResource("RectangleShape2D_xrivr")
