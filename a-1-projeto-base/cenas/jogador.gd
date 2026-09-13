@@ -14,13 +14,22 @@ extends CharacterBody2D
 ## isso o resto da funcao continuaria rodando ja com o estado novo no lugar, e
 ## um quadro so acabaria executando as regras de dois estados diferentes.
 
-enum Estado { PARADO, ANDANDO, PULANDO }
+enum Estado { PARADO, ANDANDO, PULANDO, FERIDO }
 
 const SPEED := 200.0
 const JUMP_VELOCITY := -300.0
 
 ## Pulos que cabem numa ida ao ar: o do chao mais um no ar.
 const PULOS_MAX := 2
+
+## Quanto tempo o personagem fica travado depois de levar um golpe.
+@export var duracao_ferido: float = 0.4
+
+## Quanto ja passou desde que entrou no estado.
+var tempo_no_ferido: float = 0.0
+
+@export var vida_maxima: int = 5
+var vida: int
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -31,6 +40,7 @@ var pulos_usados := 0
 
 
 func _ready() -> void:
+	vida = vida_maxima
 	go_to_parado()
 
 
@@ -41,6 +51,10 @@ func _physics_process(delta: float) -> void:
 		pulos_usados = 0
 	else:
 		velocity += get_gravity() * delta
+		
+	# TESTE TEMPORARIO - apagar na Parte 12
+	if Input.is_action_just_pressed("crouch"):
+		levar_dano(1)
 
 	match estado:
 		Estado.PARADO:
@@ -49,6 +63,8 @@ func _physics_process(delta: float) -> void:
 			estado_andando()
 		Estado.PULANDO:
 			estado_pulando()
+		Estado.FERIDO:
+			estado_ferido()
 
 	move_and_slide()
 
@@ -58,6 +74,7 @@ func _physics_process(delta: float) -> void:
 func go_to_parado() -> void:
 	estado = Estado.PARADO
 	anim.play("idle")
+	anim.modulate = Color(1, 1, 1)
 
 
 func estado_parado() -> void:
@@ -128,6 +145,22 @@ func estado_pulando() -> void:
 	if Input.is_action_just_pressed("jump") and pulos_usados < PULOS_MAX:
 		pular()
 
+# --- ferido ------------------------------------------------------------------
+
+func go_to_ferido() -> void:
+	estado = Estado.FERIDO
+	anim.play("hurt")
+	tempo_no_ferido = 0.0
+	velocity.x = 0
+	anim.modulate = Color(1, 0.4, 0.4)
+
+
+func estado_ferido() -> void:
+	tempo_no_ferido += get_physics_process_delta_time()
+
+	if tempo_no_ferido >= duracao_ferido:
+		go_to_parado()
+		return
 
 # --- pecas usadas por mais de um estado --------------------------------------
 
@@ -142,3 +175,24 @@ func mover(direcao: float) -> void:
 func pular() -> void:
 	velocity.y = JUMP_VELOCITY
 	pulos_usados += 1
+
+# --- vida e dano -------------------------------------------------------------
+
+func levar_dano(quantidade: int) -> void:
+	if estado == Estado.FERIDO:
+		return
+
+	vida -= quantidade
+	print("vida: ", vida)
+
+	if vida <= 0:
+		morrer()
+		return
+
+	go_to_ferido()
+
+func morrer() -> void:
+	estado = Estado.FERIDO
+	anim.play("death")
+	velocity.x = 0
+	set_physics_process(false)
