@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://d0rlxsd6aq5jb" path="res://cenas/nivel.gd" id="1_g6bn7"]
 [ext_resource type="TileSet" uid="uid://crjn4c7cin1vd" path="res://tilesets/autumn_forest.tres" id="2_6banw"]
 [ext_resource type="PackedScene" uid="uid://2utj28dv1ahi" path="res://cenas/jogador.tscn" id="3_0kvnv"]
+[ext_resource type="PackedScene" uid="uid://bx51ualq1k5yl" path="res://cenas/zumbi.tscn" id="4_6banw"]
 
 [node name="Combate" type="Node2D" unique_id=697437489]
 script = ExtResource("1_g6bn7")
@@ -13,3 +14,6 @@ tile_set = ExtResource("2_6banw")
 
 [node name="Jogador" parent="." unique_id=337226361 instance=ExtResource("3_0kvnv")]
 position = Vector2(45, 270)
+
+[node name="Zumbi" parent="." unique_id=660309923 instance=ExtResource("4_6banw")]
+position = Vector2(350, 270)

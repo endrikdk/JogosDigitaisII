@@ -51,10 +51,6 @@ func _physics_process(delta: float) -> void:
 		pulos_usados = 0
 	else:
 		velocity += get_gravity() * delta
-		
-	# TESTE TEMPORARIO - apagar na Parte 12
-	if Input.is_action_just_pressed("crouch"):
-		levar_dano(1)
 
 	match estado:
 		Estado.PARADO:
